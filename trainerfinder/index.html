@@ -55,6 +55,21 @@ h3{margin:8px 0;font-size:21px;font-weight:700}
 .cta{margin:24px 24px 96px;border-radius:32px;background:var(--ink);color:#fff;padding:clamp(40px,6vw,80px) clamp(24px,5vw,64px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px}
 .cta h2{margin:0;color:#fff}
 .cta p{margin:0;color:#D6CFC3;max-width:600px;font-size:18px}
+button.btn{border:0;cursor:pointer;font-family:inherit}
+dialog.beta{border:0;border-radius:24px;padding:0;max-width:440px;width:calc(100% - 32px);background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(23,20,15,.35)}
+dialog.beta::backdrop{background:rgba(23,20,15,.55)}
+.beta form,.beta .done{padding:32px 28px 28px;display:flex;flex-direction:column;gap:14px}
+.beta h3{margin:0;font-size:22px;line-height:1.25}
+.beta p{margin:0;color:var(--muted)}
+.beta input[type=email]{min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);font:inherit;font-size:17px;color:var(--ink);background:var(--bg)}
+.beta input[type=email]:focus{outline:none;border-color:var(--acc)}
+.beta .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.beta .err{color:#B42318;font-size:14px;min-height:20px}
+.beta .row{display:flex;gap:10px;flex-wrap:wrap}
+.beta .row .btn{flex:1;justify-content:center}
+.beta .ghost{background:transparent;color:var(--soft);border:1.5px solid var(--line)}
+.beta .small{font-size:12px;color:var(--soft)}
+.beta [hidden]{display:none!important}
 footer{border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-top:32px;padding-bottom:32px;font-size:14px;color:var(--soft)}
 footer .links{display:flex;flex-wrap:wrap;gap:20px}
@@ -73,10 +88,10 @@ footer .links{display:flex;flex-wrap:wrap;gap:20px}
 <h1>Знайди свого тренера на карті залів</h1>
 <p class="lead">Усі спортзали Одеси на одній карті. Обирай тренера за напрямом, ціною та відгуками, пиши йому прямо в застосунку і починай тренування без посередників.</p>
 <div class="btns">
-<a class="btn dark" href="mailto:support@findinolab.com?subject=TrainerFinder%20beta">Скоро в App Store</a>
+<button type="button" class="btn dark" data-beta="appstore">Скоро в App Store</button>
 <a class="btn acc" href="#trainers">Я тренер</a>
 </div>
-<p class="note">Хочете в бету першими? Напишіть на <a href="mailto:support@findinolab.com">support@findinolab.com</a></p>
+<p class="note">Хочете в бету першими? <a href="#beta" data-beta="beta">Залиште пошту</a>, і ми надішлемо посилання.</p>
 </div>
 <div class="hero-art"><img src="icon.png" alt="Іконка застосунку TrainerFinder"></div>
 </div>
@@ -132,8 +147,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:20px}
 
 <div class="wrap"><div class="cta">
 <h2>Перше тренування ближче, ніж здається</h2>
-<p>TrainerFinder готується до виходу в App Store. Напишіть нам, щоб першими отримати доступ до бета-версії.</p>
-<a class="btn acc" href="mailto:support@findinolab.com?subject=TrainerFinder%20beta">Хочу в бету</a>
+<p>TrainerFinder готується до виходу в App Store. Залиште пошту, щоб першими отримати доступ до бета-версії.</p>
+<button type="button" class="btn acc" data-beta="beta">Хочу в бету</button>
 </div></div>
 </main>
 
@@ -141,5 +156,85 @@ footer .links{display:flex;flex-wrap:wrap;gap:20px}
 <span>© Findino Lab · Одеса · Дані карти © учасники OpenStreetMap</span>
 <div class="links"><a href="privacy.html">Політика конфіденційності</a><a href="terms.html">Правила користування</a><a href="mailto:support@findinolab.com">support@findinolab.com</a></div>
 </div></footer>
+
+<dialog class="beta" id="beta" aria-labelledby="beta-title">
+<form id="beta-form" novalidate>
+<h3 id="beta-title">Залиште свою пошту, і ми надішлемо посилання на застосунок</h3>
+<p>Бета-версія для iPhone встановлюється через TestFlight від Apple. Лист прийде за хвилину.</p>
+<input type="email" name="email" id="beta-email" placeholder="you@example.com" autocomplete="email" inputmode="email" maxlength="120" required aria-label="Ваша пошта">
+<input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="err" id="beta-err" role="alert"></div>
+<div class="row">
+<button type="button" class="btn ghost" id="beta-cancel">Скасувати</button>
+<button type="submit" class="btn acc" id="beta-send">Надіслати</button>
+</div>
+<p class="small">Пошту використовуємо лише для листа з посиланням. Деталі в <a href="privacy.html">політиці конфіденційності</a>.</p>
+</form>
+<div class="done" id="beta-done" hidden>
+<h3>Готово! Перевірте пошту</h3>
+<p id="beta-done-text">Ми надіслали лист. Якщо його немає, загляньте в «Спам» або «Промоакції».</p>
+<button type="button" class="btn acc" id="beta-close">Добре</button>
+</div>
+</dialog>
+
+<script>
+(function () {
+  var API = 'https://ygydpjszakllndhcfhwj.supabase.co/functions/v1/beta-signup';
+  var dlg = document.getElementById('beta');
+  var form = document.getElementById('beta-form');
+  var email = document.getElementById('beta-email');
+  var err = document.getElementById('beta-err');
+  var send = document.getElementById('beta-send');
+  var done = document.getElementById('beta-done');
+  var doneText = document.getElementById('beta-done-text');
+  var source = 'beta';
+
+  function open(src) {
+    source = src;
+    form.hidden = false; done.hidden = true; err.textContent = ''; send.disabled = false; send.textContent = 'Надіслати';
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    setTimeout(function () { email.focus(); }, 50);
+  }
+  function close() { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+
+  document.querySelectorAll('[data-beta]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); open(b.getAttribute('data-beta')); });
+  });
+  if (location.hash === '#beta') open('beta');
+  document.getElementById('beta-cancel').addEventListener('click', close);
+  document.getElementById('beta-close').addEventListener('click', close);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { err.textContent = 'Перевірте адресу пошти.'; email.focus(); return; }
+    err.textContent = ''; send.disabled = true; send.textContent = 'Надсилаємо…';
+    fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: v, source: source, lang: 'uk', website: form.website.value })
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
+      .then(function (res) {
+        if (res.ok) {
+          doneText.textContent = res.j && res.j.link_ready
+            ? 'Ми надіслали посилання на TestFlight на ' + v + '. Якщо листа немає, загляньте в «Спам» або «Промоакції».'
+            : 'Ви в списку! Щойно бета відкриється, надішлемо посилання на ' + v + '. Підтвердження вже в пошті.';
+          form.hidden = true; done.hidden = false;
+        } else {
+          err.textContent = res.status === 429 ? 'Забагато спроб. Спробуйте трохи пізніше.'
+            : res.status === 400 ? 'Перевірте адресу пошти.'
+            : 'Не вдалося надіслати. Спробуйте ще раз або напишіть на support@findinolab.com.';
+          send.disabled = false; send.textContent = 'Надіслати';
+        }
+      })
+      .catch(function () {
+        err.textContent = 'Немає зв’язку. Спробуйте ще раз або напишіть на support@findinolab.com.';
+        send.disabled = false; send.textContent = 'Надіслати';
+      });
+  });
+})();
+</script>
 </body>
 </html>
